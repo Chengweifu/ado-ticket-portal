@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: portal-ticket
+  namespace: ado
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/proxy-body-size: "8m"
+spec:
+  rules:
+    - host: portal-ticket.ado.eks002.en.internal   # 換成你的網域
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: portal-ticket-svc   # v1beta1 用這兩個欄位
+              servicePort: 80

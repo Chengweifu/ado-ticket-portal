@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal-ticket
+  labels:
+    app: portal-ticket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portal-ticket
+  template:
+    metadata:
+      labels:
+        app: portal-ticket
+    spec:
+      containers:
+        - name: portal-ticket
+          image: tonyfu2713/ticket-portal:v0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: ticket-portal-env   # 剛剛創的 Secret
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "128Mi"
+              ephemeral-storage: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+              ephemeral-storage: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal-ticket-svc
+  labels:
+    app: portal-ticket
+spec:
+  selector:
+    app: portal-ticket
+  ports:
+    - port: 80
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  type: ClusterIP
+
